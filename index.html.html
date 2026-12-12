@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#14532d">
+<title>ডিজিটাল তসবিহ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans Bengali",system-ui,sans-serif;background:linear-gradient(160deg,#052e16,#14532d 55%,#064e3b);color:#fff;min-height:100vh;padding:0 14px}
+.app{width:min(100%,480px);margin:0 auto;text-align:center}
+.main-screen{min-height:100svh;min-height:100vh;display:flex;flex-direction:column;padding:12px 0 calc(34px + env(safe-area-inset-bottom, 0px))}
+.top{display:flex;justify-content:flex-end;margin-bottom:10px;flex-shrink:0}
+button{font:inherit;cursor:pointer;border:0;touch-action:manipulation}
+.reset{background:#fff;color:#991b1b;border:2px solid #fecaca;border-radius:14px;padding:10px 16px;font-weight:800;font-size:15px}
+.counter{margin:2px 0 0;padding:16px 12px 18px;border:1.5px solid #ffffff52;background:#ffffff17;border-radius:24px;flex-shrink:0;box-shadow:0 8px 20px #0003}
+.label{font-size:16px;opacity:.95}
+.number{font-family:"SutonnyMJ","Sutommy Mj","SutonnyMJ Bold","Noto Sans Bengali",sans-serif;font-size:clamp(74px,20.5vw,102px);line-height:1.12;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;text-shadow:0 4px 12px #0004}
+.current-zikr{font-size:19px;font-weight:800;color:#bbf7d0;margin:0 0 6px}
+.current-arabic{font-size:22px;line-height:1.45;margin:0 0 8px;color:#fff}
+.button-spacer{height:58px;flex-shrink:0}
+.count{width:100%;flex:1;min-height:245px;max-height:340px;border-radius:28px;background:linear-gradient(145deg,#22c55e,#15803d);color:white;box-shadow:0 10px 0 #064e3b,0 16px 28px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px}
+.count:active{transform:translateY(5px);box-shadow:0 5px 0 #064e3b,0 10px 20px #0004}
+.count strong{font-size:clamp(30px,8vw,40px);line-height:1.25}.plus{font-size:62px;line-height:1}.hint{font-size:13px;letter-spacing:1px;font-weight:700}
+.safe-gap{height:0.8in;min-height:0.8in;flex-shrink:0}
+.settings-screen{padding:8px 0 28px}
+h2{font-size:19px;margin:0 0 10px;text-align:center}
+.controls{display:flex;gap:9px;margin-top:12px}.small{flex:1;padding:12px 8px;border-radius:13px;background:#ffffff18;color:white;border:1px solid #ffffff55;font-weight:700;font-size:15px}
+select,input{width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff55;background:#fff;color:#123;font-size:16px}
+select{margin-top:15px}.add-panel,.totals{margin-top:15px;padding:15px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff35;text-align:left}
+.add-row{display:flex;gap:8px;margin-top:9px}.add-row input{min-width:0;flex:1}
+.add-btn{background:#facc15;color:#422006;border-radius:12px;padding:10px 13px;font-weight:800;white-space:nowrap}
+.total-main{font-size:27px;font-weight:900;text-align:center;color:#bbf7d0;margin:4px 0 10px}
+.sub-title{font-size:15px;font-weight:800;color:#fde68a;margin:14px 0 7px}
+.total-list{display:flex;flex-direction:column;gap:7px;max-height:190px;overflow:auto}
+.total-item{display:flex;justify-content:space-between;gap:10px;background:#0002;padding:9px 10px;border-radius:10px;font-size:14px}
+.total-item span:last-child{font-weight:800;color:#bbf7d0;font-variant-numeric:tabular-nums}
+.history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0002;padding:9px 10px;border-radius:10px;font-size:13px}
+.history-row strong{color:#fde68a;font-size:14px}
+.history-row span:last-child{font-weight:800;color:#bbf7d0;font-variant-numeric:tabular-nums}
+.note{font-size:12px;opacity:.72;margin-top:15px}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="main-screen">
+    <div class="top"><button class="reset" id="reset">↻ জিকির রিসেট করুন</button></div>
+    <section class="counter">
+      <div class="current-zikr" id="zikrName">আস্তাগফিরুল্লাহ</div>
+      <div class="current-arabic" id="arabic">أَسْتَغْفِرُ اللّٰهَ</div>
+      <div class="label">বর্তমান গণনা</div>
+      <div class="number" id="number">০</div>
+    </section>
+    <div class="button-spacer" aria-hidden="true"></div>
+    <button class="count" id="count" aria-label="তসবিহ গণনা করুন">
+      <strong>তসবিহ গণনা করুন</strong><span class="plus">＋</span><span class="hint">TAP TO COUNT</span>
+    </button>
+  </section>
+  <div class="safe-gap" aria-hidden="true"></div>
+  <section class="settings-screen">
+    <h2>জিকিরের সেটিংস</h2>
+    <div class="label" id="goal">লক্ষ্যমাত্রা: ১০০</div>
+    <div class="controls">
+      <button class="small" id="minus">− ১ কমান</button>
+      <button class="small" id="target">লক্ষ্য: ১০০</button>
+    </div>
+    <select id="zikr" aria-label="জিকির নির্বাচন"></select>
+
+    <section class="add-panel">
+      <h2>＋ নতুন জিকির যোগ করুন</h2>
+      <input id="newZikrName" type="text" maxlength="45" placeholder="জিকিরের নাম লিখুন (যেমন: সুবহানাল্লাহ)">
+      <div class="add-row">
+        <input id="newZikrArabic" type="text" maxlength="100" placeholder="আরবি (ঐচ্ছিক)">
+        <button class="add-btn" id="addZikr">যোগ করুন</button>
+      </div>
+    </section>
+
+    <section class="totals">
+      <h2>দৈনিক জিকিরের হিসাব</h2>
+      <div class="total-main" id="dailyGrandTotal">০ বার</div>
+      <div class="label" style="text-align:center;margin-bottom:10px" id="dailyDateLabel">আজকের তারিখ</div>
+      <div class="sub-title">আজকের জিকির অনুযায়ী হিসাব</div>
+      <div class="total-list" id="dailyZikrList"></div>
+      <div class="sub-title">বিগত দিনগুলোর দৈনিক হিসাব</div>
+      <div class="total-list" id="dailyHistoryList"></div>
+    </section>
+
+    <section class="totals">
+      <h2>মাসিক জিকিরের হিসাব</h2>
+      <div class="total-main" id="monthlyGrandTotal">০ বার</div>
+      <div class="label" style="text-align:center;margin-bottom:10px" id="monthlyLabel">চলতি মাস</div>
+      <div class="sub-title">চলতি মাসের জিকির অনুযায়ী হিসাব</div>
+      <div class="total-list" id="monthlyZikrList"></div>
+      <div class="sub-title">মাস অনুযায়ী মোট হিসাব</div>
+      <div class="total-list" id="monthlyHistoryList"></div>
+    </section>
+
+    <section class="totals">
+      <h2>সর্বমোট জিকিরের হিসাব</h2>
+      <div class="total-main" id="grandTotal">০ বার</div>
+      <div class="label" style="text-align:center;margin-bottom:10px">সব জিকির মিলিয়ে আজ পর্যন্ত মোট গণনা</div>
+      <div class="total-list" id="totalList"></div>
+    </section>
+    <div class="note">বর্তমান গণনা, দৈনিক হিসাব, মাসিক হিসাব ও সর্বমোট হিসাব এই ফোনে সংরক্ষিত থাকবে। বর্তমান গণনা রিসেট করলেও দৈনিক, মাসিক ও সর্বমোট হিসাব অপরিবর্তিত থাকবে। ইন্টারনেট প্রয়োজন নেই।</div>
+  </section>
+</main>
+<script>
+const defaultZikrs = [
+  {name:"আস্তাগফিরুল্লাহ",arabic:"أَسْتَغْفِرُ اللّٰهَ"},
+  {name:"সুবহানাল্লাহ",arabic:"سُبْحَانَ اللّٰهِ"},
+  {name:"আলহামদুলিল্লাহ",arabic:"الْحَمْدُ لِلّٰهِ"},
+  {name:"আল্লাহু আকবার",arabic:"اللّٰهُ أَكْبَرُ"},
+  {name:"লা ইলাহা ইল্লাল্লাহ",arabic:"لَا إِلٰهَ إِلَّا اللّٰهُ"},
+  {name:"দরুদ শরিফ",arabic:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ"}
+];
+
+const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+
+function getTodayKey(date = new Date()){
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getMonthKey(date = new Date()){
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  return `${y}-${m}`;
+}
+
+function formatBnDate(dateKey){
+  const parts = dateKey.split("-");
+  if(parts.length !== 3) return dateKey;
+  return `${bn(Number(parts[2]))}/${bn(Number(parts[1]))}/${bn(Number(parts[0]))}`;
+}
+
+function formatBnMonth(monthKey){
+  const months = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  const parts = monthKey.split("-");
+  if(parts.length !== 2) return monthKey;
+  const mIndex = Number(parts[1]) - 1;
+  const mName = months[mIndex] || parts[1];
+  return `${mName}, ${bn(Number(parts[0]))}`;
+}
+
+let zikrs = JSON.parse(localStorage.getItem("tasbih_zikrs") || "null") || defaultZikrs;
+let count = Number(localStorage.getItem("tasbih_count") || 0);
+let goal = Number(localStorage.getItem("tasbih_goal") || 100);
+let selected = localStorage.getItem("tasbih_selected") || zikrs[0].name;
+let totals = JSON.parse(localStorage.getItem("tasbih_totals") || "{}");
+let dailyLog = JSON.parse(localStorage.getItem("tasbih_daily_log") || "{}");
+let monthlyLog = JSON.parse(localStorage.getItem("tasbih_monthly_log") || "{}");
+
+function ensureBucket(logObj, key){
+  if(!logObj[key] || typeof logObj[key] !== "object"){
+    logObj[key] = {};
+  }
+  return logObj[key];
+}
+
+function addDeltaToRecords(zikrName, delta){
+  const todayKey = getTodayKey();
+  const monthKey = getMonthKey();
+
+  const dayBucket = ensureBucket(dailyLog, todayKey);
+  dayBucket[zikrName] = Math.max(0, (Number(dayBucket[zikrName]) || 0) + delta);
+
+  const monthBucket = ensureBucket(monthlyLog, monthKey);
+  monthBucket[zikrName] = Math.max(0, (Number(monthBucket[zikrName]) || 0) + delta);
+
+  totals[zikrName] = Math.max(0, (Number(totals[zikrName]) || 0) + delta);
+}
+
+function save(){
+  localStorage.setItem("tasbih_count", String(count));
+  localStorage.setItem("tasbih_goal", String(goal));
+  localStorage.setItem("tasbih_zikrs", JSON.stringify(zikrs));
+  localStorage.setItem("tasbih_selected", selected);
+  localStorage.setItem("tasbih_totals", JSON.stringify(totals));
+  localStorage.setItem("tasbih_daily_log", JSON.stringify(dailyLog));
+  localStorage.setItem("tasbih_monthly_log", JSON.stringify(monthlyLog));
+}
+
+function render(){
+  if(!zikrs.some(z => z.name === selected)) selected = zikrs[0].name;
+  const z = zikrs.find(z => z.name === selected);
+  const todayKey = getTodayKey();
+  const monthKey = getMonthKey();
+  const todayBucket = ensureBucket(dailyLog, todayKey);
+  const monthBucket = ensureBucket(monthlyLog, monthKey);
+
+  document.getElementById("number").textContent = bn(count);
+  document.getElementById("goal").textContent = "লক্ষ্যমাত্রা: " + bn(goal);
+  document.getElementById("target").textContent = "লক্ষ্য: " + bn(goal);
+  document.getElementById("zikrName").textContent = z.name;
+  document.getElementById("arabic").textContent = z.arabic || "";
+  document.getElementById("dailyDateLabel").textContent = "আজকের তারিখ: " + formatBnDate(todayKey);
+  document.getElementById("monthlyLabel").textContent = "চলতি মাস: " + formatBnMonth(monthKey);
+
+  const select = document.getElementById("zikr");
+  select.innerHTML = "";
+  zikrs.forEach(item => {
+    const opt = document.createElement("option");
+    opt.value = item.name;
+    opt.textContent = item.name;
+    if(item.name === selected) opt.selected = true;
+    select.appendChild(opt);
+  });
+
+  const dailyGrand = Object.values(todayBucket).reduce((a, b) => a + (Number(b) || 0), 0);
+  document.getElementById("dailyGrandTotal").textContent = bn(dailyGrand) + " বার";
+  const dailyZikrList = document.getElementById("dailyZikrList");
+  dailyZikrList.innerHTML = "";
+  zikrs.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "total-item";
+    const n = document.createElement("span");
+    n.textContent = item.name;
+    const v = document.createElement("span");
+    v.textContent = bn(Number(todayBucket[item.name] || 0)) + " বার";
+    row.append(n, v);
+    dailyZikrList.appendChild(row);
+  });
+
+  const dailyHistoryList = document.getElementById("dailyHistoryList");
+  dailyHistoryList.innerHTML = "";
+  const sortedDates = Object.keys(dailyLog).sort().reverse();
+  if(sortedDates.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "history-row";
+    empty.innerHTML = `<span>এখনো কোনো দৈনিক হিসাব নেই</span><span>${bn(0)} বার</span>`;
+    dailyHistoryList.appendChild(empty);
+  } else {
+    sortedDates.forEach(dKey => {
+      const bucket = dailyLog[dKey] || {};
+      const daySum = Object.values(bucket).reduce((a, b) => a + (Number(b) || 0), 0);
+      const details = Object.entries(bucket)
+        .filter(([, val]) => Number(val) > 0)
+        .map(([zName, val]) => `${zName}: ${bn(Number(val))}`)
+        .join(" • ");
+
+      const row = document.createElement("div");
+      row.className = "history-row";
+      const left = document.createElement("div");
+      left.innerHTML = `<strong>${formatBnDate(dKey)}</strong>${details ? `<div style="opacity:.82;margin-top:2px">${details}</div>` : ""}`;
+      const right = document.createElement("span");
+      right.textContent = bn(daySum) + " বার";
+      row.append(left, right);
+      dailyHistoryList.appendChild(row);
+    });
+  }
+
+  const monthlyGrand = Object.values(monthBucket).reduce((a, b) => a + (Number(b) || 0), 0);
+  document.getElementById("monthlyGrandTotal").textContent = bn(monthlyGrand) + " বার";
+  const monthlyZikrList = document.getElementById("monthlyZikrList");
+  monthlyZikrList.innerHTML = "";
+  zikrs.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "total-item";
+    const n = document.createElement("span");
+    n.textContent = item.name;
+    const v = document.createElement("span");
+    v.textContent = bn(Number(monthBucket[item.name] || 0)) + " বার";
+    row.append(n, v);
+    monthlyZikrList.appendChild(row);
+  });
+
+  const monthlyHistoryList = document.getElementById("monthlyHistoryList");
+  monthlyHistoryList.innerHTML = "";
+  const sortedMonths = Object.keys(monthlyLog).sort().reverse();
+  if(sortedMonths.length === 0){
+    const empty = document.createElement("div");
+    empty.className = "history-row";
+    empty.innerHTML = `<span>এখনো কোনো মাসিক হিসাব নেই</span><span>${bn(0)} বার</span>`;
+    monthlyHistoryList.appendChild(empty);
+  } else {
+    sortedMonths.forEach(mKey => {
+      const bucket = monthlyLog[mKey] || {};
+      const monthSum = Object.values(bucket).reduce((a, b) => a + (Number(b) || 0), 0);
+      const details = Object.entries(bucket)
+        .filter(([, val]) => Number(val) > 0)
+        .map(([zName, val]) => `${zName}: ${bn(Number(val))}`)
+        .join(" • ");
+
+      const row = document.createElement("div");
+      row.className = "history-row";
+      const left = document.createElement("div");
+      left.innerHTML = `<strong>${formatBnMonth(mKey)}</strong>${details ? `<div style="opacity:.82;margin-top:2px">${details}</div>` : ""}`;
+      const right = document.createElement("span");
+      right.textContent = bn(monthSum) + " বার";
+      row.append(left, right);
+      monthlyHistoryList.appendChild(row);
+    });
+  }
+
+  const grand = Object.values(totals).reduce((a, b) => a + (Number(b) || 0), 0);
+  document.getElementById("grandTotal").textContent = bn(grand) + " বার";
+  const list = document.getElementById("totalList");
+  list.innerHTML = "";
+  zikrs.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "total-item";
+    const n = document.createElement("span");
+    n.textContent = item.name;
+    const v = document.createElement("span");
+    v.textContent = bn(Number(totals[item.name] || 0)) + " বার";
+    row.append(n, v);
+    list.appendChild(row);
+  });
+
+  save();
+}
+
+document.getElementById("count").addEventListener("click", () => {
+  count++;
+  addDeltaToRecords(selected, 1);
+  render();
+});
+
+document.getElementById("minus").addEventListener("click", () => {
+  if(count > 0){
+    count--;
+    addDeltaToRecords(selected, -1);
+    render();
+  }
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  if(confirm("শুধু বর্তমান জিকিরের গণনা শূন্য হবে। দৈনিক, মাসিক ও সর্বমোট হিসাব অপরিবর্তিত থাকবে। চালিয়ে যাবেন?")){
+    count = 0;
+    render();
+  }
+});
+
+document.getElementById("target").addEventListener("click", () => {
+  const choices = [33, 100, 500, 1000];
+  goal = choices[(choices.indexOf(goal) + 1) % choices.length];
+  render();
+});
+
+document.getElementById("zikr").addEventListener("change", e => {
+  selected = e.target.value;
+  count = 0;
+  render();
+});
+
+document.getElementById("addZikr").addEventListener("click", () => {
+  const name = document.getElementById("newZikrName").value.trim();
+  const arabic = document.getElementById("newZikrArabic").value.trim();
+  if(!name){ alert("জিকিরের নাম লিখুন।"); return; }
+  if(zikrs.some(z => z.name === name)){ alert("এই নামে জিকির আগে থেকেই আছে।"); return; }
+  zikrs.push({name, arabic});
+  totals[name] = 0;
+  selected = name;
+  count = 0;
+  document.getElementById("newZikrName").value = "";
+  document.getElementById("newZikrArabic").value = "";
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
